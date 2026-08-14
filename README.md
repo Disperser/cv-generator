@@ -158,10 +158,13 @@ in your local clone - nothing is sent anywhere except the web searches the promp
 <details>
 <summary>Playwright / <code>uv run playwright install</code> fails with an EISDIR/UNC path error</summary>
 
-This happens when the project folder lives on a Windows network drive (a UNC path like
-`\\server\share\...`), even if it's mapped to a drive letter - Node.js (which Playwright's
-installer uses internally) doesn't resolve those paths correctly. Fix: point the virtual
-environment at a local folder before running the install commands:
+This only affects setups where the project folder lives on a network drive rather than a local
+disk - e.g. a mapped drive letter, a UNC path (`\\server\share\...`), or a synced SharePoint/
+OneDrive document library folder. Node.js (which Playwright's installer uses internally) doesn't
+resolve those paths correctly, even if a drive letter makes it look local. If you're on a normal
+local clone (the common case), you won't hit this at all.
+
+Fix: point the virtual environment at a genuinely local folder before running the install commands:
 
 ```powershell
 $env:UV_PROJECT_ENVIRONMENT = "$env:LOCALAPPDATA\cv-generator-venv"
@@ -170,7 +173,7 @@ uv run playwright install chromium
 ```
 
 Set that environment variable in any new terminal session before running `uv run ...` commands
-from a network-drive location.
+from that network-drive location.
 
 </details>
 
