@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CV Generator — Copilot-powered application toolkit</title>
+<meta name="description" content="A Copilot-powered toolkit that turns one job posting into a tailored CV, cover letter, and salary analysis.">
+<style>
+  :root {
+    --navy: #1a3a5c;
+    --mid-blue: #2d6a9f;
+    --light-bg: #f4f7fb;
+    --accent: #7eb8e8;
+    --text: #2c2c2c;
+    --text-muted: #5b6b7a;
+  }
+
+  * , *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    color: var(--text);
+    background: #fff;
+    line-height: 1.6;
+  }
+
+  a { color: var(--mid-blue); }
+
+  .container {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* ===== Hero ===== */
+  .hero {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--mid-blue) 100%);
+    color: #fff;
+    padding: 96px 0 72px;
+    text-align: center;
+  }
+
+  .hero h1 {
+    font-size: clamp(2.2rem, 5vw, 3.4rem);
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin-bottom: 18px;
+  }
+
+  .hero p.tagline {
+    font-size: clamp(1.05rem, 2vw, 1.3rem);
+    color: rgba(255,255,255,0.9);
+    max-width: 640px;
+    margin: 0 auto 36px;
+  }
+
+  .hero .cta-row {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    display: inline-block;
+    padding: 13px 28px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 1rem;
+    text-decoration: none;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .btn:hover { transform: translateY(-2px); }
+
+  .btn-primary {
+    background: #fff;
+    color: var(--navy);
+    box-shadow: 0 4px 14px rgba(0,0,0,0.15);
+  }
+
+  .btn-secondary {
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.4);
+  }
+
+  /* ===== Sections ===== */
+  section { padding: 72px 0; }
+
+  section h2 {
+    font-size: clamp(1.6rem, 3vw, 2.1rem);
+    color: var(--navy);
+    text-align: center;
+    margin-bottom: 12px;
+  }
+
+  section p.section-lead {
+    text-align: center;
+    color: var(--text-muted);
+    max-width: 600px;
+    margin: 0 auto 48px;
+  }
+
+  /* ===== Feature cards ===== */
+  .features {
+    background: var(--light-bg);
+  }
+
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 24px;
+  }
+
+  .card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 28px 24px;
+    box-shadow: 0 2px 10px rgba(26,58,92,0.08);
+    border-top: 3px solid var(--mid-blue);
+  }
+
+  .card .icon { font-size: 1.8rem; margin-bottom: 12px; }
+
+  .card h3 {
+    font-size: 1.05rem;
+    color: var(--navy);
+    margin-bottom: 8px;
+  }
+
+  .card p {
+    font-size: 0.92rem;
+    color: var(--text-muted);
+  }
+
+  /* ===== Quick start ===== */
+  .quickstart pre {
+    background: var(--navy);
+    color: #e8f1fb;
+    padding: 22px 24px;
+    border-radius: 10px;
+    overflow-x: auto;
+    font-size: 0.88rem;
+    line-height: 1.7;
+  }
+
+  .quickstart code { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; }
+
+  .quickstart .comment { color: var(--accent); }
+
+  .steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 28px;
+  }
+
+  .step-pill {
+    background: #fff;
+    border: 1px solid #d9e4ee;
+    color: var(--navy);
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+
+  /* ===== Footer ===== */
+  footer {
+    background: var(--navy);
+    color: rgba(255,255,255,0.75);
+    text-align: center;
+    padding: 36px 0;
+    font-size: 0.9rem;
+  }
+
+  footer a { color: #fff; }
+
+  @media (max-width: 600px) {
+    .hero { padding: 72px 0 56px; }
+    section { padding: 48px 0; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="container">
+    <h1>CV Generator</h1>
+    <p class="tagline">A Copilot-powered toolkit that turns one job posting into a tailored,
+      evidence-based CV, cover letter, and salary analysis — in minutes, not hours.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="https://github.com/Disperser/cv-generator">View on GitHub</a>
+      <a class="btn btn-secondary" href="#quickstart">Quick Start</a>
+    </div>
+  </div>
+</header>
+
+<section class="features">
+  <div class="container">
+    <h2>Why this exists</h2>
+    <p class="section-lead">Application docs that are actually tailored, not templated buzzword soup.</p>
+    <div class="card-grid">
+      <div class="card">
+        <div class="icon">💬</div>
+        <h3>Conversational onboarding</h3>
+        <p>One guided chat builds your entire profile — no forms, no spreadsheets.</p>
+      </div>
+      <div class="card">
+        <div class="icon">🎯</div>
+        <h3>Tailored per job</h3>
+        <p>A fit analysis against the actual posting before a single word gets written.</p>
+      </div>
+      <div class="card">
+        <div class="icon">📄</div>
+        <h3>PDF &amp; DOCX export</h3>
+        <p>One command turns your Markdown CV and letter into polished, print-ready files.</p>
+      </div>
+      <div class="card">
+        <div class="icon">🔒</div>
+        <h3>Your data stays local</h3>
+        <p>Ships with zero personal data. Everything you add stays in your own clone.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="quickstart" id="quickstart">
+  <div class="container">
+    <h2>Quick Start</h2>
+    <p class="section-lead">Requires <a href="https://docs.astral.sh/uv/">uv</a> and Python 3.11+.</p>
+    <pre><code><span class="comment"># 1. Install dependencies</span>
+uv sync
+
+<span class="comment"># 2. Install the Chromium browser used for PDF rendering</span>
+uv run playwright install chromium
+
+<span class="comment"># 3. In GitHub Copilot Chat</span>
+/profile-setup</code></pre>
+    <div class="steps">
+      <span class="step-pill">/profile-setup</span>
+      <span class="step-pill">→ /job-analysis</span>
+      <span class="step-pill">→ /cv-optimization</span>
+      <span class="step-pill">→ /cover-letter</span>
+      <span class="step-pill">→ /salary-analysis</span>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <p>Released under the <a href="https://github.com/Disperser/cv-generator/blob/main/LICENSE">MIT License</a>
+      · <a href="https://github.com/Disperser/cv-generator">github.com/Disperser/cv-generator</a></p>
+  </div>
+</footer>
+
+</body>
+</html>

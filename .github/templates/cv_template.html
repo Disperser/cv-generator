@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="{{ meta.language | default('de') }}">
+<head>
+  <meta charset="UTF-8">
+  <title>{{ meta.name }} – Lebenslauf</title>
+  <style>
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* Sidebar stripe fills the full physical page — with 0mm PDF margins the
+       html background covers edge-to-edge on every page */
+    html {
+      background: linear-gradient(to right, var(--navy) var(--sidebar-w), #fff var(--sidebar-w));
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    body {
+      font-family: 'Calibri', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+      font-size: 10.5pt;
+      color: #2c2c2c;
+      background: transparent;
+      width: 210mm;
+      min-height: 594mm;   /* 2 × 297mm (0mm PDF margins → full physical page) */
+    }
+
+    /* ===== COLOUR PALETTE ===== */
+    :root {
+      --navy:      #1a3a5c;
+      --mid-blue:  #2d6a9f;
+      --light-bg:  #f4f7fb;
+      --sidebar-w: 64mm;
+    }
+
+    /* ===== PAGE LAYOUT ===== */
+    .page {
+      display: flex;
+      width: 210mm;
+      min-height: 594mm;   /* 2 × 297mm */
+    }
+
+    /* ===== SIDEBAR ===== */
+    .sidebar {
+      width: var(--sidebar-w);
+      min-height: 594mm;
+      background: var(--navy);
+      color: #fff;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      position: relative;   /* anchor for .sb-page2 */
+    }
+
+    /* Photo — preserve full 804×1125 portrait ratio */
+    .photo-wrap {
+      width: 100%;
+      overflow: hidden;
+      flex-shrink: 0;
+      line-height: 0;
+    }
+    .photo-wrap img {
+      width: 100%;
+      height: auto;          /* full ratio, no crop */
+      display: block;
+    }
+    .photo-placeholder {
+      width: 100%;
+      height: 80mm;
+      background: var(--mid-blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9pt;
+      color: rgba(255,255,255,0.4);
+    }
+
+    /* Sidebar content */
+    .sidebar-body {
+      padding: 6mm 7mm 8mm 7mm;
+      flex: 1;
+    }
+
+    .sb-section { margin-bottom: 6.5mm; }
+
+    .sb-title {
+      font-size: 7.5pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.8px;
+      color: rgba(255,255,255,0.5);
+      margin-bottom: 3mm;
+      padding-bottom: 1.5mm;
+      border-bottom: 1px solid rgba(255,255,255,0.18);
+    }
+
+    .contact-row {
+      display: flex;
+      align-items: flex-start;
+      margin-bottom: 2mm;
+      gap: 2mm;
+    }
+    .contact-icon {
+      width: 4mm;
+      flex-shrink: 0;
+      opacity: 0.65;
+      font-size: 9pt;
+      margin-top: 0.5px;
+    }
+    .contact-text {
+      font-size: 8.5pt;
+      color: rgba(255,255,255,0.88);
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    .skill-group { margin-bottom: 3mm; }
+    .skill-cat {
+      font-size: 8pt;
+      font-weight: 700;
+      color: rgba(255,255,255,0.65);
+      margin-bottom: 1mm;
+    }
+    .skill-items {
+      font-size: 8.5pt;
+      color: rgba(255,255,255,0.9);
+      line-height: 1.5;
+    }
+
+    /* Language bars */
+    .lang-item { margin-bottom: 3.5mm; }
+    .lang-name-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 1.2mm;
+    }
+    .lang-name {
+      font-size: 8.5pt;
+      font-weight: 700;
+      color: rgba(255,255,255,0.92);
+    }
+    .lang-label {
+      font-size: 7pt;
+      color: rgba(255,255,255,0.5);
+    }
+    .lang-bar-track {
+      height: 3.5px;
+      background: rgba(255,255,255,0.18);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .lang-bar-fill {
+      height: 100%;
+      background: #7eb8e8;
+      border-radius: 2px;
+    }
+
+    /* Tech skill dots */
+    .rated-skill {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2mm;
+    }
+    .rs-name {
+      font-size: 8.5pt;
+      color: rgba(255,255,255,0.88);
+    }
+    .rs-dots { letter-spacing: 2px; font-size: 8pt; }
+    .rs-dot-filled { color: #7eb8e8; }
+    .rs-dot-empty  { color: rgba(255,255,255,0.22); }
+
+    /* Education + Certs pinned to page 2 sidebar */
+    .sb-page2 {
+      position: absolute;
+      top: 301.5mm;   /* 297mm (page height) + 4.5mm internal gap */
+      left: 0;
+      right: 0;
+      padding: 0 7mm;
+    }
+
+    /* ===== MAIN CONTENT ===== */
+    .main {
+      flex: 1;
+      padding: 9mm 10mm 8mm 9mm;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    .cv-header {
+      margin-bottom: 6mm;
+      padding-bottom: 4mm;
+      border-bottom: 2.5px solid var(--navy);
+    }
+    .cv-name {
+      font-size: 21pt;
+      font-weight: 700;
+      color: var(--navy);
+      letter-spacing: 0.3px;
+      line-height: 1.1;
+    }
+    .cv-title {
+      font-size: 10.5pt;
+      font-weight: 600;
+      color: var(--mid-blue);
+      margin-top: 2mm;
+      line-height: 1.3;
+    }
+    .cv-target {
+      font-size: 8.5pt;
+      color: #777;
+      margin-top: 1.5mm;
+      font-style: italic;
+    }
+
+    /* Sections */
+    .section { margin-bottom: 5.5mm; }
+
+    /* Key projects should flow onto page 2 naturally.
+       Only keep top breathing room when they land at a page boundary. */
+    .projects-section {
+      padding-top: 4.5mm;
+    }
+
+    .section-title {
+      font-size: 9pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.4px;
+      color: var(--navy);
+      margin-bottom: 3mm;
+      padding-bottom: 1.5mm;
+      border-bottom: 1.5px solid var(--navy);
+    }
+
+    /* Experience entries — never split across pages.
+       padding-top (not margin-top) is preserved at print-page tops,
+       so whichever entry starts page 2 automatically gets the 9mm gap. */
+    .exp-entry {
+      padding-top: 4.5mm;
+      margin-bottom: 0;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .exp-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .exp-job {
+      font-size: 10pt;
+      font-weight: 700;
+      color: var(--navy);
+      flex: 1;
+    }
+    .exp-period {
+      font-size: 8.5pt;
+      color: #777;
+      white-space: nowrap;
+      margin-left: 4mm;
+      flex-shrink: 0;
+    }
+    .exp-company {
+      font-size: 9.5pt;
+      font-weight: 600;
+      color: var(--mid-blue);
+      margin-top: 0.5mm;
+      margin-bottom: 1mm;
+    }
+    .exp-context {
+      font-size: 8.5pt;
+      color: #666;
+      font-style: italic;
+      margin-bottom: 1.5mm;
+    }
+    .exp-bullets { padding-left: 0; }
+    .exp-bullet {
+      font-size: 9pt;
+      color: #333;
+      line-height: 1.45;
+      margin-bottom: 1.5mm;
+      padding-left: 4mm;
+      position: relative;
+    }
+    .exp-bullet::before {
+      content: '▸';
+      position: absolute;
+      left: 0;
+      color: var(--mid-blue);
+      font-size: 7.5pt;
+      top: 2px;
+    }
+
+    /* Education */
+    .edu-entry { margin-bottom: 3.5mm; }
+    .edu-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .edu-degree {
+      font-size: 9.5pt;
+      font-weight: 700;
+      color: var(--navy);
+      flex: 1;
+    }
+    .edu-period {
+      font-size: 8.5pt;
+      color: #777;
+      white-space: nowrap;
+      margin-left: 4mm;
+      flex-shrink: 0;
+    }
+    .edu-institution {
+      font-size: 9pt;
+      font-weight: 600;
+      color: var(--mid-blue);
+      margin-top: 0.5mm;
+    }
+    .edu-detail {
+      font-size: 8.5pt;
+      color: #555;
+      margin-top: 0.5mm;
+    }
+
+    /* Certificates */
+    .cert-item {
+      font-size: 9pt;
+      color: #333;
+      margin-bottom: 2mm;
+      padding-left: 4mm;
+      position: relative;
+      line-height: 1.4;
+    }
+    .cert-item::before {
+      content: '▸';
+      position: absolute;
+      left: 0;
+      color: var(--mid-blue);
+      font-size: 7.5pt;
+      top: 2px;
+    }
+    .cert-meta { color: #777; font-size: 8.5pt; }
+
+    /* Sidebar Education */
+    .sb-edu-entry { margin-bottom: 4mm; }
+    .sb-edu-degree {
+      font-size: 8.5pt;
+      font-weight: 700;
+      color: rgba(255,255,255,0.92);
+      line-height: 1.3;
+    }
+    .sb-edu-inst {
+      font-size: 8pt;
+      color: #7eb8e8;
+      margin-top: 0.8mm;
+    }
+    .sb-edu-period {
+      font-size: 7.5pt;
+      color: rgba(255,255,255,0.45);
+      margin-top: 0.5mm;
+    }
+    .sb-edu-detail {
+      font-size: 7.5pt;
+      color: rgba(255,255,255,0.55);
+      margin-top: 0.8mm;
+      line-height: 1.4;
+    }
+
+    /* Sidebar Certificates */
+    .sb-cert-item {
+      font-size: 8pt;
+      color: rgba(255,255,255,0.88);
+      margin-bottom: 2.5mm;
+      padding-left: 3.5mm;
+      position: relative;
+      line-height: 1.35;
+    }
+    .sb-cert-item::before {
+      content: '▸';
+      position: absolute;
+      left: 0;
+      color: #7eb8e8;
+      font-size: 7pt;
+      top: 1px;
+    }
+    .sb-cert-meta { font-size: 7.5pt; color: rgba(255,255,255,0.45); }
+
+    /* Profile summary */
+    .profile-summary {
+      background: #f0f5fb;
+      border-left: 3.5px solid var(--mid-blue);
+      padding: 3.5mm 4.5mm;
+      margin-bottom: 5.5mm;
+      font-size: 9.5pt;
+      color: #333;
+      line-height: 1.55;
+    }
+
+    /* ===== PRINT ===== */
+    @media print {
+      html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+{# ===== TRANSLATIONS ===== #}
+{% set lang = meta.language | default('de') %}
+{% set lbl_contact     = 'Contact'        if lang == 'en' else 'Kontakt' %}
+{% set lbl_languages   = 'Languages'      if lang == 'en' else 'Sprachen' %}
+{% set lbl_experience  = 'Work Experience' if lang == 'en' else 'Berufserfahrung' %}
+{% set lbl_education   = 'Education'      if lang == 'en' else 'Ausbildung' %}
+{% set lbl_certs       = 'Certificates'   if lang == 'en' else 'Zertifikate' %}
+{% set lbl_target      = 'Applying for:'  if lang == 'en' else 'Bewerbung:' %}
+{% set lbl_projects    = 'Key Projects'   if lang == 'en' else 'Schlüsselprojekte' %}
+<div class="page">
+
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="sidebar">
+
+    <!-- Photo -->
+    {% if meta.photo_uri %}
+    <div class="photo-wrap">
+      <img src="{{ meta.photo_uri }}" alt="{{ meta.name }}">
+    </div>
+    {% else %}
+    <div class="photo-placeholder">Foto</div>
+    {% endif %}
+
+    <div class="sidebar-body">
+
+      <!-- Contact -->
+      <div class="sb-section">
+        <div class="sb-title">{{ lbl_contact }}</div>
+        {% if meta.location %}
+        <div class="contact-row">
+          <span class="contact-icon">📍</span>
+          <span class="contact-text">{{ meta.location }}</span>
+        </div>
+        {% endif %}
+        {% if meta.phone %}
+        <div class="contact-row">
+          <span class="contact-icon">📞</span>
+          <span class="contact-text">{{ meta.phone }}</span>
+        </div>
+        {% endif %}
+        {% if meta.email %}
+        <div class="contact-row">
+          <span class="contact-icon">✉</span>
+          <span class="contact-text">{{ meta.email }}</span>
+        </div>
+        {% endif %}
+        {% if meta.linkedin %}
+        <div class="contact-row">
+          <span class="contact-icon" style="font-weight:700; font-size:8pt;">in</span>
+          <span class="contact-text">{{ meta.linkedin }}</span>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Languages (rated bars) -->
+      {% if languages %}
+      <div class="sb-section">
+        <div class="sb-title">{{ lbl_languages }}</div>
+        {% for lang in languages %}
+        <div class="lang-item">
+          <div class="lang-name-row">
+            <span class="lang-name">{{ lang.name }}</span>
+            {% if lang.label %}<span class="lang-label">{{ lang.label }}</span>{% endif %}
+          </div>
+          <div class="lang-bar-track">
+            <div class="lang-bar-fill" style="width: {{ lang.pct }}%;"></div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <!-- Tech Skills (dot rating) -->
+      {% if tech_skills %}
+      <div class="sb-section">
+        <div class="sb-title">Tech Skills</div>
+        {% for s in tech_skills %}
+        <div class="rated-skill">
+          <span class="rs-name">{{ s.name }}</span>
+          <span class="rs-dots">
+            {%- for i in range(1, 6) -%}
+              <span class="{{ 'rs-dot-filled' if i <= s.level else 'rs-dot-empty' }}">●</span>
+            {%- endfor -%}
+          </span>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <!-- Other Skills (text groups) -->
+      {% if skills %}
+      <div class="sb-section">
+        <div class="sb-title">Skills</div>
+        {% for s in skills %}
+        <div class="skill-group">
+          <div class="skill-cat">{{ s.category }}</div>
+          <div class="skill-items">{{ s.items }}</div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+    </div><!-- /sidebar-body -->
+
+    <!-- Education + Certificates pinned to top of page 2 -->
+    {% if education or certificates %}
+    <div class="sb-page2">
+      {% if education %}
+      <div class="sb-section">
+        <div class="sb-title">{{ lbl_education }}</div>
+        {% for edu in education %}
+        <div class="sb-edu-entry">
+          <div class="sb-edu-degree">{{ edu.degree }}</div>
+          <div class="sb-edu-inst">{{ edu.institution }}</div>
+          {% if edu.period %}<div class="sb-edu-period">{{ edu.period }}</div>{% endif %}
+          {% if edu.detail %}<div class="sb-edu-detail">{{ edu.detail }}</div>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% if certificates %}
+      <div class="sb-section">
+        <div class="sb-title">{{ lbl_certs }}</div>
+        {% for c in certificates %}
+        <div class="sb-cert-item">
+          {{ c.name }}
+          {% if c.issuer %}<span class="sb-cert-meta"> · {{ c.issuer }}</span>{% endif %}
+          {% if c.year %}<span class="sb-cert-meta"> · {{ c.year }}</span>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+
+  </aside>
+
+  <!-- ===== MAIN ===== -->
+  <main class="main">
+
+    <!-- Header: Name + Title -->
+    <div class="cv-header">
+      <div class="cv-name">{{ meta.name }}</div>
+      {% if meta.title %}
+      <div class="cv-title">{{ meta.title }}</div>
+      {% endif %}
+      {% if meta.target_role %}
+      <div class="cv-target">{{ lbl_target }} {{ meta.target_role }}</div>
+      {% endif %}
+    </div>
+
+    <!-- Profile Summary -->
+    {% if profile %}
+    <div class="profile-summary">{{ profile }}</div>
+    {% endif %}
+
+    <!-- Work Experience -->
+    {% if experience %}
+    <div class="section">
+      <div class="section-title">{{ lbl_experience }}</div>
+      {% for e in experience %}
+      <div class="exp-entry">
+        <div class="exp-top">
+          <span class="exp-job">{{ e.title }}</span>
+          <span class="exp-period">{{ e.period }}</span>
+        </div>
+        <div class="exp-company">{{ e.company }}</div>
+        {% if e.context %}
+        <div class="exp-context">{{ e.context }}</div>
+        {% endif %}
+        <div class="exp-bullets">
+          {% for b in e.bullets %}
+          <div class="exp-bullet">{{ b }}</div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Key Projects -->
+    {% if projects %}
+    <div class="section projects-section">
+      <div class="section-title">{{ lbl_projects }}</div>
+      {% for p in projects %}
+      <div class="exp-entry">
+        <div class="exp-top">
+          <span class="exp-job">{{ p.title }}</span>
+          <span class="exp-period">{{ p.period }}</span>
+        </div>
+        {% if p.company %}<div class="exp-company">{{ p.company }}</div>{% endif %}
+        {% if p.context %}<div class="exp-context">{{ p.context }}</div>{% endif %}
+        <div class="exp-bullets">
+          {% for b in p.bullets %}
+          <div class="exp-bullet">{{ b }}</div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+  </main><!-- /main -->
+</div><!-- /page -->
+</body>
+</html>
